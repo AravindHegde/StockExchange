@@ -15,37 +15,36 @@ import service.StockMarket;
 
 public class StockMarketCalculationTest {
 
+	@Test
+    public void shouldCalculateDividendYield() {
+        TestMarketData data = TestDataFactory.createMarketWithTrades();
+
+        assertEquals(0.0666667, data.pop.calculateDividendYield(120), 0.0000001);
+        assertEquals(0.0333333, data.gin.calculateDividendYield(60), 0.0000001);
+    }
+
     @Test
-    public void shouldCalculateAllValuesAsPerSpecification() {
+    public void shouldCalculatePERatio() {
+        TestMarketData data = TestDataFactory.createMarketWithTrades();
 
-        Stock tea = new CommonStock("TEA", 0, 100);
-        Stock pop = new CommonStock("POP", 8, 100);
-        Stock ale = new CommonStock("ALE", 23, 60);
-        Stock gin = new PreferredStock("GIN", 8, 0.02, 100);
-        Stock joe = new CommonStock("JOE", 13, 250);
+        assertEquals(15.0, data.pop.calculatePERatio(120), 0.0001);
+        assertEquals(30.0, data.gin.calculatePERatio(60), 0.0001);
+    }
 
-        List<Stock> stocks = Arrays.asList(tea, pop, ale, gin, joe);
+    @Test
+    public void shouldCalculateVolumeWeightedStockPrice() {
+        TestMarketData data = TestDataFactory.createMarketWithTrades();
 
-        pop.recordTrade(100, TradeType.BUY, 120);
-        pop.recordTrade(50, TradeType.SELL, 121);
+        assertEquals(120.3333333, data.pop.calculateVolumeWeightedStockPrice(), 0.0001);
+        assertEquals(60.4615384, data.gin.calculateVolumeWeightedStockPrice(), 0.0001);
+    }
 
-        gin.recordTrade(10, TradeType.BUY, 60);
-        gin.recordTrade(3, TradeType.SELL, 62);
+    @Test
+    public void shouldCalculateGBCEAllShareIndex() {
+        TestMarketData data = TestDataFactory.createMarketWithTrades();
 
         StockMarket market = new StockMarket();
-
-        // POP
-        assertEquals(0.0666667, pop.calculateDividendYield(120), 0.0000001);
-        assertEquals(15.0, pop.calculatePERatio(120), 0.0001);
-        assertEquals(120.3333333, pop.calculateVolumeWeightedStockPrice(), 0.0001);
-
-        // GIN
-        assertEquals(0.0333333, gin.calculateDividendYield(60), 0.0000001);
-        assertEquals(30.0, gin.calculatePERatio(60), 0.0001);
-        assertEquals(60.4615384, gin.calculateVolumeWeightedStockPrice(), 0.0001);
-
-        // GBCE
-        assertEquals(85.30, market.calculateGBCEAllShareIndex(stocks), 0.05);
+        assertEquals(85.30, market.calculateGBCEAllShareIndex(data.allStocks), 0.05);
     }
 
     @Test(expected = IllegalArgumentException.class)
